@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsUser(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create: if ownsUser(userId)
+        && request.resource.data.email == request.auth.token.email;
+      allow update: if ownsUser(userId)
+        && request.resource.data.email == resource.data.email;
+    }
+
+    match /scores/{scoreId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username']);
+      allow delete: if false;
+    }
+
+    match /history/{historyId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username']);
+      allow delete: if false;
+    }
+
+    match /generated_puzzles/{cacheKey} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+  }
+}

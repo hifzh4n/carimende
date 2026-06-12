@@ -1,0 +1,17 @@
+{
+  "name": "Cari Mende?",
+  "short_name": "Cari Mende",
+  "description": "A playful word search game.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF7ED",
+  "theme_color": "#B7794B",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
